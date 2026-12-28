@@ -1,0 +1,11 @@
+[build]
+target = "crates/web/index.html"
+dist = "dist"
+# GitHub Pages serves the site under the repository's name.
+public_url = "/portfolio/"
+
+[watch]
+watch = ["crates/web", "crates/shared"]
+
+[serve]
+port = 8080

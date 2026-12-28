@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ashok Babu Bavireddy</title>
+    <meta name="description" content="Ashok Babu Bavireddy is an engineering student and full-stack builder. See his projects, skills and experience." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ashok Babu Bavireddy" />
+    <meta property="og:description" content="Engineering student and full-stack builder. Projects, skills and experience." />
+    <meta property="og:url" content="https://notashock.github.io/portfolio/" />
+    <meta property="og:image" content="https://notashock.github.io/portfolio/static/img/ashok-800.jpg" />
+    <meta name="theme-color" content="#0b5132" />
+    <link rel="icon" type="image/png" href="static/img/icon-48.png" />
+    <link rel="apple-touch-icon" href="static/img/icon-180.png" />
+    <link rel="preload" href="static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="static/fonts/greet-te.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Runs before the first paint: pick the theme, and send old #/ links to real paths.
+      (function () {
+        var root = document.documentElement, theme = null;
+        try { theme = localStorage.getItem("theme"); } catch (e) {}
+        if (theme !== "dark" && theme !== "light")
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        root.dataset.theme = theme;
+        var base = "/portfolio";
+        if (location.hash.indexOf("#/") === 0)
+          history.replaceState(null, "", base + location.hash.slice(1));
+        if (location.pathname.replace(/\/$/, "") === base) root.dataset.home = "";
+      })();
+    </script>
+    <link data-trunk rel="css" href="style.css" />
+    <link data-trunk rel="copy-dir" href="static" />
+    <link data-trunk rel="rust" href="Cargo.toml" data-wasm-opt="z" data-cargo-profile="wasm-release" data-integrity="none" />
+  </head>
+  <body>
+    <!-- Shown until the app starts, then removed. -->
+    <div id="boot">
+      <div class="bar"><span class="brand">Ashok Babu Bavireddy</span></div>
+      <div class="hero">
+        <div class="hero-in">
+          <div class="hero-text">
+            <p class="greeting" lang="te" style="--fit: 1">నమస్తే</p>
+            <h1>Ashok Babu Bavireddy</h1>
+            <p class="role">Engineering student and full-stack builder</p>
+          </div>
+        </div>
+      </div>
+      <noscript>
+        <p class="wrap">
+          This site needs JavaScript. You can also find me on
+          <a href="https://github.com/notashock">GitHub</a> and
+          <a href="https://www.linkedin.com/in/ashok-babu-bavireddy-346846258/">LinkedIn</a>.
+        </p>
+      </noscript>
+    </div>
+  </body>
+</html>

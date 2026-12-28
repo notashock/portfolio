@@ -1,120 +1,71 @@
-# Ashok Babu Bavireddy – Interactive Portfolio Web App
+# Ashok Babu Bavireddy: portfolio
 
-## Overview
+My portfolio site and its API, written in Rust.
 
-This is a personal portfolio web application for **Ashok Babu Bavireddy**, showcasing skills, projects, and professional experience. The app is fully responsive, supports dark/light mode, and dynamically fetches data from a **MongoDB** backend via REST APIs.
+Live site: https://notashock.github.io/portfolio/
 
-It is designed with **React.js**, **Vite**, **Tailwind CSS**, and **Node.js/Express** for the backend.
+## How it fits together
 
----
+| Folder | What it is |
+| --- | --- |
+| `crates/web` | The site. [Leptos](https://leptos.dev) compiled to WebAssembly, served by GitHub Pages. |
+| `crates/api` | The API. [Axum](https://github.com/tokio-rs/axum) and MongoDB, plus the Gemini-backed assistant. |
+| `crates/shared` | The data types both sides use, so the JSON can't drift apart. |
+| `backend` | The previous Node API. It stays until the Rust API is live, see below. |
 
-## Features
+The API host sleeps when idle. The site shows the last copy it saved in the browser while it fetches a new one, and retries for about a minute while the server wakes.
 
-* **Home Page** – Brief introduction with quick links to projects, skills, work experience, and contact.
-* **Projects Page** – Displays all projects in cards with title, summary, and tags. Clicking a project navigates to a **Details Page**.
-* **Skills Page** – Displays all skills as badges; each badge links to a **Details Page** showing skill details.
-* **Work Experience Page** – Shows professional experiences with company, role, duration, and contributions. Each entry links to a detailed view.
-* **Details Page** – Universal page for projects, skills, or experience with summary, description, source, confidence, and relevant links.
-* **Dark/Light Mode** – Toggleable theme using **Tailwind CSS**.
-* **Reusable Fetcher Hook** – `useFetcher` handles all GET requests across the frontend for maintainable data fetching.
-* **REST Backend** – Express server connected to MongoDB, serving projects, skills, and experiences.
+## Run it
 
----
+You need [Rust](https://rustup.rs) and [Trunk](https://trunkrs.dev).
 
-## Tech Stack
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install trunk --locked
 
-* **Frontend**: React.js, Vite, Tailwind CSS, React Router
-* **Backend**: Node.js, Express.js
-* **Database**: MongoDB
-* **Other**: CORS, dotenv, reusable hooks
-
----
-
-## Folder Structure (Frontend)
-
-```
-src/
-├── assets/             # Images, icons, profile photos
-├── components/         # Reusable UI components (Header, Footer, ProjectCard, SkillBadge, etc.)
-├── layout/             # Layout wrappers (MainLayout, DetailsLayout)
-├── pages/              # Route-level components (Home, Projects, Skills, WorkExperience, Details)
-├── data/               # Mock/static data (projects, skills, experience)
-├── hooks/              # Custom hooks (useFetcher, useTheme)
-├── styles/             # Global styles (globals.css)
-├── App.jsx             # Router & app shell
-└── main.jsx            # Vite entry point
+trunk serve                  # the site, at http://localhost:8080/portfolio/
+cargo run -p portfolio-api   # the API, reads .env
+cargo test --workspace
 ```
 
----
+The site talks to the deployed API. To use a local one, set `PORTFOLIO_API_URL=http://localhost:8000` for `trunk serve`. The API listens on port 8000 unless `PORT` says otherwise.
 
-## API Endpoints (Backend)
+## API settings
 
-* `GET /api/projects` – Get all projects
+| Variable | Needed | Meaning |
+| --- | --- | --- |
+| `MONGO_URI` | yes | MongoDB connection string |
+| `PORT` | no | Defaults to 8000. Render sets it. |
+| `ADMIN_TOKEN` | for writes | A long random string. Without it, every write is refused. |
+| `GEMINI_API_KEY` | for the chat | Google AI Studio key |
+| `GEMINI_MODEL` | no | Defaults to `gemini-3.6-flash` |
+| `ALLOWED_ORIGINS` | no | Comma-separated sites that may call the API. Defaults to the live site and `http://localhost:8080`. |
 
-* `GET /api/projects/:id` – Get a project by ID
+## API routes
 
-* `POST /api/projects` – Create a new project
+`{kind}` is `projects`, `skills`, `experience` or `certificates`.
 
-* `GET /api/skills` – Get all skills
+| Route | Who |
+| --- | --- |
+| `GET /{kind}`, `GET /{kind}/{id}` | anyone |
+| `POST /{kind}`, `PUT /{kind}/{id}`, `DELETE /{kind}/{id}` | `Authorization: Bearer <ADMIN_TOKEN>` |
+| `POST /mcp` | anyone, 20 questions a minute in total |
+| `GET /health` | anyone |
 
-* `GET /api/skills/:id` – Get a skill by ID
+## Deploy
 
-* `POST /api/skills` – Create a new skill
+**Site:** a push to `master` runs the checks and publishes to GitHub Pages.
 
-* `GET /api/experience` – Get all work experiences
+**API on Render:** the dashboard can't switch a Node service to Rust, so create a new web service from this repository with the Rust language, leave the root directory empty, and use
 
-* `GET /api/experience/:id` – Get an experience by ID
+- build command: `cargo build --release --locked -p portfolio-api`
+- start command: `./target/release/portfolio-api`
+- health check path: `/health`
 
-* `POST /api/experience` – Create a new experience
+Then point the site at it: in the GitHub repository's settings, add an Actions variable `PORTFOLIO_API_URL` with the new address, and run the deploy again.
 
----
+The Rust API answers the same read and chat routes as the Node one and reads the same collections, so the site works with either. Once it is live, delete `backend/`.
 
-## Installation
+## Licences
 
-### Frontend
-
-```bash
-git clone <repository_url>
-cd portfolio-frontend
-npm install
-npm run dev
-```
-
-### Backend
-
-```bash
-cd portfolio-backend
-npm install
-npm run dev
-```
-
-> Make sure `.env` contains MongoDB connection URI:
->
-> ```
-> MONGO_URI=<your_mongo_connection_string>
-> PORT=5000
-> ```
-
----
-
-## Usage
-
-1. Navigate to the **Home Page** to see a brief intro.
-2. Click on **Projects**, **Skills**, or **Work Experience** to see detailed content.
-3. Toggle dark/light mode using the icon in the header.
-4. Admin can add new projects, skills, or experiences using **Postman** or a future admin panel.
-
----
-
-## Future Enhancements
-
-* Add authentication and admin panel for dynamic content management.
-* Implement search and filter for projects and skills.
-* Add animations and transitions for better UX.
-* Deploy the app with cloud backend (Render/Netlify/Vercel).
-
----
-
-## License
-
-MIT License
+The code is under the MIT License. The Anek fonts are under the [SIL Open Font License](crates/web/static/fonts/OFL.txt).
